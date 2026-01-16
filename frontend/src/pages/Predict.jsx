@@ -1,62 +1,42 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { 
-  Brain, 
-  User, 
-  GraduationCap, 
-  Activity, 
-  Heart, 
-  Moon, 
-  Footprints,
-  Smile,
-  Send,
-  Loader2,
-  AlertCircle,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  RefreshCw,
-  Info
+  Brain, User, GraduationCap, Activity, Heart, Moon, 
+  Footprints, Smile, Send, Loader2, AlertCircle, CheckCircle, Info
 } from 'lucide-react';
 import './Predict.css';
 
 const API_URL = 'http://127.0.0.1:5056';
 
-const initialFormData = {
-  Age: 20,
-  Gender: 'Male',
-  GPA: 3.0,
-  Stress_Level: 3,
-  Anxiety_Score: 10,
-  Depression_Score: 10,
-  Sleep_Hours: 7,
-  Steps_Per_Day: 5000,
-  Mood_Description: 'Happy',
-  Sentiment_Score: 0.5
+const GENDERS = ['Male', 'Female', 'Other'];
+const MOODS = ['Happy', 'Sad', 'Anxious', 'Stressed', 'Tired', 'Motivated'];
+
+const STATUS_MAP = {
+  0: { label: 'Good', color: '#10b981', icon: <CheckCircle size={32} />, desc: 'Your mental health indicators look positive!' },
+  1: { label: 'Moderate', color: '#f59e0b', icon: <Info size={32} />, desc: 'Some areas may need attention. Consider self-care practices.' },
+  2: { label: 'Needs Attention', color: '#ef4444', icon: <AlertCircle size={32} />, desc: 'We recommend speaking with a counselor or mental health professional.' }
 };
 
-const genderOptions = ['Male', 'Female', 'Other'];
-const moodOptions = ['Happy', 'Sad', 'Anxious', 'Stressed', 'Tired', 'Motivated'];
-
 function Predict() {
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState({
+    Age: 20,
+    Gender: 'Male',
+    GPA: 3.0,
+    Stress_Level: 3,
+    Anxiety_Score: 10,
+    Depression_Score: 10,
+    Sleep_Hours: 7,
+    Steps_Per_Day: 5000,
+    Mood_Description: 'Happy',
+    Sentiment_Score: 0.5
+  });
+
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const handleChange = (e) => {
-    const { name, value, type } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'number' ? parseFloat(value) : value
-    }));
-  };
-
-  const handleSliderChange = (name, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [name]: parseFloat(value)
-    }));
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -67,148 +47,79 @@ function Predict() {
 
     try {
       const response = await axios.post(`${API_URL}/predict`, formData);
-      setResult(response.data);
+      const prediction = response.data.predictions[0];
+      const probabilities = response.data.probabilities?.[0] || null;
+      setResult({ prediction, probabilities, classes: response.data.classes });
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to get prediction');
+      setError(err.response?.data?.detail || 'Failed to connect to the prediction server. Make sure the backend is running.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleReset = () => {
-    setFormData(initialFormData);
-    setResult(null);
-    setError(null);
-  };
-
-  const getStatusInfo = (prediction) => {
-    switch (prediction) {
-      case 0:
-        return {
-          label: 'Good Mental Health',
-          description: 'Your indicators suggest a healthy mental state. Keep maintaining your positive habits!',
-          icon: <CheckCircle size={48} />,
-          color: 'success',
-          tips: [
-            'Continue your current healthy routines',
-            'Stay connected with friends and family',
-            'Keep up with regular physical activity',
-            'Maintain your sleep schedule'
-          ]
-        };
-      case 1:
-        return {
-          label: 'Moderate Concern',
-          description: 'Some indicators suggest you may benefit from additional support and self-care practices.',
-          icon: <AlertTriangle size={48} />,
-          color: 'warning',
-          tips: [
-            'Consider talking to a counselor or trusted person',
-            'Try stress-reduction techniques like meditation',
-            'Ensure you\'re getting enough sleep',
-            'Take breaks and practice self-care'
-          ]
-        };
-      case 2:
-        return {
-          label: 'Needs Attention',
-          description: 'Your indicators suggest you may be experiencing significant stress. Please consider seeking support.',
-          icon: <XCircle size={48} />,
-          color: 'danger',
-          tips: [
-            'Reach out to a mental health professional',
-            'Talk to someone you trust about how you\'re feeling',
-            'Contact your school\'s counseling services',
-            'Remember: seeking help is a sign of strength'
-          ]
-        };
-      default:
-        return {
-          label: 'Unknown',
-          description: 'Unable to determine status.',
-          icon: <AlertCircle size={48} />,
-          color: 'neutral',
-          tips: []
-        };
-    }
-  };
+  const status = result ? STATUS_MAP[result.prediction] : null;
 
   return (
     <div className="predict-page">
-      <div className="predict-bg">
-        <div className="predict-orb orb-1"></div>
-        <div className="predict-orb orb-2"></div>
-      </div>
-
       <div className="predict-container">
         <div className="predict-header">
           <div className="header-icon">
-            <Brain size={32} />
+            <Brain size={40} />
           </div>
           <h1>Mental Health Assessment</h1>
-          <p>Fill in your information below to receive a personalized mental health prediction</p>
+          <p>Fill in your details below to get an AI-powered mental health prediction</p>
         </div>
 
         <form onSubmit={handleSubmit} className="predict-form">
-          {/* Personal Information */}
-          <div className="form-section">
-            <div className="section-title">
-              <User size={20} />
-              <h3>Personal Information</h3>
-            </div>
-            <div className="form-grid">
+          <div className="form-grid">
+            {/* Personal Info */}
+            <div className="form-section">
+              <h3><User size={20} /> Personal Information</h3>
+              
               <div className="form-group">
                 <label>Age</label>
                 <input
                   type="number"
-                  name="Age"
-                  value={formData.Age}
-                  onChange={handleChange}
                   min="15"
                   max="30"
-                  required
+                  value={formData.Age}
+                  onChange={(e) => handleChange('Age', parseInt(e.target.value))}
                 />
               </div>
+
               <div className="form-group">
                 <label>Gender</label>
-                <select name="Gender" value={formData.Gender} onChange={handleChange}>
-                  {genderOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
+                <div className="radio-group">
+                  {GENDERS.map(g => (
+                    <button
+                      key={g}
+                      type="button"
+                      className={`radio-btn ${formData.Gender === g ? 'active' : ''}`}
+                      onClick={() => handleChange('Gender', g)}
+                    >
+                      {g}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Academic Information */}
-          <div className="form-section">
-            <div className="section-title">
-              <GraduationCap size={20} />
-              <h3>Academic Information</h3>
-            </div>
-            <div className="form-group">
-              <label>GPA (0.0 - 4.0)</label>
-              <div className="slider-container">
+              <div className="form-group">
+                <label><GraduationCap size={16} /> GPA (0-4)</label>
                 <input
-                  type="range"
+                  type="number"
                   min="0"
                   max="4"
-                  step="0.1"
+                  step="0.01"
                   value={formData.GPA}
-                  onChange={(e) => handleSliderChange('GPA', e.target.value)}
+                  onChange={(e) => handleChange('GPA', parseFloat(e.target.value))}
                 />
-                <span className="slider-value">{formData.GPA.toFixed(1)}</span>
               </div>
             </div>
-          </div>
 
-          {/* Mental Health Indicators */}
-          <div className="form-section">
-            <div className="section-title">
-              <Activity size={20} />
-              <h3>Mental Health Indicators</h3>
-            </div>
-            <div className="form-grid">
+            {/* Mental Health Scores */}
+            <div className="form-section">
+              <h3><Heart size={20} /> Mental Health Indicators</h3>
+              
               <div className="form-group">
                 <label>Stress Level (1-5)</label>
                 <div className="slider-container">
@@ -216,63 +127,46 @@ function Predict() {
                     type="range"
                     min="1"
                     max="5"
-                    step="1"
                     value={formData.Stress_Level}
-                    onChange={(e) => handleSliderChange('Stress_Level', e.target.value)}
+                    onChange={(e) => handleChange('Stress_Level', parseInt(e.target.value))}
                   />
                   <span className="slider-value">{formData.Stress_Level}</span>
                 </div>
-                <div className="slider-labels">
-                  <span>Low</span>
-                  <span>High</span>
-                </div>
               </div>
+
               <div className="form-group">
-                <label>Anxiety Score (0-20)</label>
+                <label>Anxiety Score (0-21)</label>
                 <div className="slider-container">
                   <input
                     type="range"
                     min="0"
-                    max="20"
-                    step="1"
+                    max="21"
                     value={formData.Anxiety_Score}
-                    onChange={(e) => handleSliderChange('Anxiety_Score', e.target.value)}
+                    onChange={(e) => handleChange('Anxiety_Score', parseInt(e.target.value))}
                   />
                   <span className="slider-value">{formData.Anxiety_Score}</span>
                 </div>
-                <div className="slider-labels">
-                  <span>Low</span>
-                  <span>High</span>
+              </div>
+
+              <div className="form-group">
+                <label>Depression Score (0-27)</label>
+                <div className="slider-container">
+                  <input
+                    type="range"
+                    min="0"
+                    max="27"
+                    value={formData.Depression_Score}
+                    onChange={(e) => handleChange('Depression_Score', parseInt(e.target.value))}
+                  />
+                  <span className="slider-value">{formData.Depression_Score}</span>
                 </div>
               </div>
             </div>
-            <div className="form-group">
-              <label>Depression Score (0-25)</label>
-              <div className="slider-container">
-                <input
-                  type="range"
-                  min="0"
-                  max="25"
-                  step="1"
-                  value={formData.Depression_Score}
-                  onChange={(e) => handleSliderChange('Depression_Score', e.target.value)}
-                />
-                <span className="slider-value">{formData.Depression_Score}</span>
-              </div>
-              <div className="slider-labels">
-                <span>Low</span>
-                <span>High</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Lifestyle */}
-          <div className="form-section">
-            <div className="section-title">
-              <Heart size={20} />
-              <h3>Lifestyle Factors</h3>
-            </div>
-            <div className="form-grid">
+            {/* Lifestyle */}
+            <div className="form-section">
+              <h3><Activity size={20} /> Lifestyle Factors</h3>
+              
               <div className="form-group">
                 <label><Moon size={16} /> Sleep Hours</label>
                 <div className="slider-container">
@@ -282,130 +176,115 @@ function Predict() {
                     max="12"
                     step="0.5"
                     value={formData.Sleep_Hours}
-                    onChange={(e) => handleSliderChange('Sleep_Hours', e.target.value)}
+                    onChange={(e) => handleChange('Sleep_Hours', parseFloat(e.target.value))}
                   />
                   <span className="slider-value">{formData.Sleep_Hours}h</span>
                 </div>
               </div>
+
               <div className="form-group">
                 <label><Footprints size={16} /> Steps Per Day</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="20000"
+                  step="100"
+                  value={formData.Steps_Per_Day}
+                  onChange={(e) => handleChange('Steps_Per_Day', parseInt(e.target.value))}
+                />
+              </div>
+            </div>
+
+            {/* Mood */}
+            <div className="form-section">
+              <h3><Smile size={20} /> Current Mood</h3>
+              
+              <div className="form-group">
+                <label>How are you feeling?</label>
+                <div className="mood-grid">
+                  {MOODS.map(mood => (
+                    <button
+                      key={mood}
+                      type="button"
+                      className={`mood-btn ${formData.Mood_Description === mood ? 'active' : ''}`}
+                      onClick={() => handleChange('Mood_Description', mood)}
+                    >
+                      {mood}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Sentiment Score (-1 to 1)</label>
                 <div className="slider-container">
                   <input
                     type="range"
-                    min="1000"
-                    max="15000"
-                    step="500"
-                    value={formData.Steps_Per_Day}
-                    onChange={(e) => handleSliderChange('Steps_Per_Day', e.target.value)}
+                    min="-1"
+                    max="1"
+                    step="0.1"
+                    value={formData.Sentiment_Score}
+                    onChange={(e) => handleChange('Sentiment_Score', parseFloat(e.target.value))}
                   />
-                  <span className="slider-value">{formData.Steps_Per_Day.toLocaleString()}</span>
+                  <span className="slider-value">{formData.Sentiment_Score.toFixed(1)}</span>
+                </div>
+                <div className="sentiment-labels">
+                  <span>Negative</span>
+                  <span>Neutral</span>
+                  <span>Positive</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Mood */}
-          <div className="form-section">
-            <div className="section-title">
-              <Smile size={20} />
-              <h3>Current Mood</h3>
-            </div>
-            <div className="form-group">
-              <label>How are you feeling today?</label>
-              <div className="mood-selector">
-                {moodOptions.map(mood => (
-                  <button
-                    key={mood}
-                    type="button"
-                    className={`mood-btn ${formData.Mood_Description === mood ? 'active' : ''}`}
-                    onClick={() => setFormData(prev => ({ ...prev, Mood_Description: mood }))}
-                  >
-                    {mood}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="form-group">
-              <label>Sentiment Score (-1 to 1)</label>
-              <div className="slider-container">
-                <input
-                  type="range"
-                  min="-1"
-                  max="1"
-                  step="0.1"
-                  value={formData.Sentiment_Score}
-                  onChange={(e) => handleSliderChange('Sentiment_Score', e.target.value)}
-                />
-                <span className="slider-value">{formData.Sentiment_Score.toFixed(1)}</span>
-              </div>
-              <div className="slider-labels">
-                <span>Negative</span>
-                <span>Positive</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="form-actions">
-            <button type="button" className="btn btn-secondary" onClick={handleReset}>
-              <RefreshCw size={20} />
-              Reset
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 size={20} className="spinner" />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Send size={20} />
-                  Get Prediction
-                </>
-              )}
-            </button>
-          </div>
+          <button type="submit" className="submit-btn" disabled={loading}>
+            {loading ? (
+              <>
+                <Loader2 size={20} className="spin" />
+                Analyzing...
+              </>
+            ) : (
+              <>
+                <Send size={20} />
+                Get Prediction
+              </>
+            )}
+          </button>
         </form>
 
-        {/* Error Display */}
         {error && (
-          <div className="result-card error">
-            <AlertCircle size={48} />
-            <h2>Error</h2>
-            <p>{error}</p>
-            <div className="error-hint">
-              <Info size={16} />
-              <span>Make sure the backend server is running on port 5056</span>
-            </div>
+          <div className="error-message">
+            <AlertCircle size={20} />
+            {error}
           </div>
         )}
 
-        {/* Result Display */}
-        {result && (
-          <div className={`result-card ${getStatusInfo(result.predictions[0]).color}`}>
-            <div className="result-icon">
-              {getStatusInfo(result.predictions[0]).icon}
+        {result && status && (
+          <div className="result-card" style={{ '--status-color': status.color }}>
+            <div className="result-icon" style={{ background: status.color }}>
+              {status.icon}
             </div>
-            <h2>{getStatusInfo(result.predictions[0]).label}</h2>
-            <p className="result-description">
-              {getStatusInfo(result.predictions[0]).description}
-            </p>
-
-            {result.probabilities && result.classes && (
-              <div className="probability-section">
+            <h2>Mental Health Status: <span style={{ color: status.color }}>{status.label}</span></h2>
+            <p>{status.desc}</p>
+            
+            {result.probabilities && (
+              <div className="probabilities">
                 <h4>Confidence Breakdown</h4>
-                <div className="probability-bars">
-                  {result.classes.map((cls, idx) => (
+                <div className="prob-bars">
+                  {result.classes?.map((cls, idx) => (
                     <div key={cls} className="prob-item">
                       <div className="prob-label">
-                        <span>{getStatusInfo(cls).label}</span>
-                        <span>{(result.probabilities[0][idx] * 100).toFixed(1)}%</span>
+                        <span>{STATUS_MAP[cls]?.label || `Class ${cls}`}</span>
+                        <span>{(result.probabilities[idx] * 100).toFixed(1)}%</span>
                       </div>
                       <div className="prob-bar">
                         <div 
-                          className={`prob-fill ${getStatusInfo(cls).color}`}
-                          style={{ width: `${result.probabilities[0][idx] * 100}%` }}
-                        ></div>
+                          className="prob-fill" 
+                          style={{ 
+                            width: `${result.probabilities[idx] * 100}%`,
+                            background: STATUS_MAP[cls]?.color || '#6366f1'
+                          }}
+                        />
                       </div>
                     </div>
                   ))}
@@ -413,21 +292,9 @@ function Predict() {
               </div>
             )}
 
-            <div className="tips-section">
-              <h4>Recommendations</h4>
-              <ul>
-                {getStatusInfo(result.predictions[0]).tips.map((tip, idx) => (
-                  <li key={idx}>
-                    <CheckCircle size={16} />
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             <div className="disclaimer">
-              <Info size={16} />
-              <p>This assessment is for informational purposes only and should not replace professional medical advice. If you're struggling, please reach out to a mental health professional.</p>
+              <AlertCircle size={16} />
+              <span>This is an AI prediction for educational purposes only. Please consult a healthcare professional for proper diagnosis.</span>
             </div>
           </div>
         )}
