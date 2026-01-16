@@ -8,9 +8,7 @@ function Navbar() {
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -22,30 +20,16 @@ function Navbar() {
           <div className="logo-icon">
             <Brain size={24} color="white" />
           </div>
-          <span>MindCare</span>
+          <span>MindCheck</span>
         </Link>
 
         <ul className={`nav-links ${mobileOpen ? 'open' : ''}`}>
-          <li>
-            <Link to="/" className={location.pathname === '/' ? 'active' : ''}>
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link to="/predict" className={location.pathname === '/predict' ? 'active' : ''}>
-              Assessment
-            </Link>
-          </li>
-          <li>
-            <Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>
-              About
-            </Link>
-          </li>
+          <li><Link to="/" className={location.pathname === '/' ? 'active' : ''}>Home</Link></li>
+          <li><Link to="/predict" className={location.pathname === '/predict' ? 'active' : ''}>Assessment</Link></li>
+          <li><Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>About</Link></li>
         </ul>
 
-        <Link to="/predict" className="nav-cta">
-          Start Assessment
-        </Link>
+        <Link to="/predict" className="nav-cta">Get Started</Link>
 
         <button className="mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)}>
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}

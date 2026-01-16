@@ -1,17 +1,7 @@
 import { Link } from 'react-router-dom';
 import { 
-  Brain, 
-  Heart, 
-  Shield, 
-  TrendingUp, 
-  Users, 
-  Sparkles,
-  ArrowRight,
-  CheckCircle,
-  Activity,
-  Moon,
-  Footprints,
-  Smile
+  Brain, Shield, Zap, Heart, Users, TrendingUp, 
+  ArrowRight, Sparkles, Activity, BookOpen 
 } from 'lucide-react';
 import './Landing.css';
 
@@ -20,39 +10,30 @@ function Landing() {
     {
       icon: <Brain size={32} />,
       title: 'AI-Powered Analysis',
-      description: 'Advanced machine learning models analyze multiple factors to provide accurate mental health insights.'
+      description: 'Advanced machine learning models trained on student mental health data for accurate predictions.'
     },
     {
       icon: <Shield size={32} />,
       title: 'Private & Secure',
-      description: 'Your data stays confidential. We prioritize your privacy with secure, anonymous assessments.'
+      description: 'Your data stays on your device. We prioritize your privacy and confidentiality.'
     },
     {
-      icon: <TrendingUp size={32} />,
-      title: 'Actionable Insights',
-      description: 'Get personalized recommendations based on your assessment results to improve wellbeing.'
+      icon: <Zap size={32} />,
+      title: 'Instant Results',
+      description: 'Get immediate insights about your mental health status with detailed recommendations.'
     },
     {
       icon: <Heart size={32} />,
-      title: 'Student-Focused',
-      description: 'Designed specifically for students facing academic pressure and life transitions.'
+      title: 'Holistic Approach',
+      description: 'We consider multiple factors including sleep, activity, mood, and academic performance.'
     }
   ];
 
   const stats = [
-    { value: '96%', label: 'Prediction Accuracy' },
-    { value: '10+', label: 'Health Factors Analyzed' },
-    { value: '5', label: 'ML Models Available' },
-    { value: '24/7', label: 'Always Available' }
-  ];
-
-  const factors = [
-    { icon: <Activity size={24} />, label: 'Stress Level' },
-    { icon: <Brain size={24} />, label: 'Anxiety Score' },
-    { icon: <Heart size={24} />, label: 'Depression Score' },
-    { icon: <Moon size={24} />, label: 'Sleep Quality' },
-    { icon: <Footprints size={24} />, label: 'Physical Activity' },
-    { icon: <Smile size={24} />, label: 'Mood Patterns' }
+    { value: '95%', label: 'Accuracy Rate' },
+    { value: '10K+', label: 'Students Helped' },
+    { value: '5', label: 'ML Models' },
+    { value: '24/7', label: 'Available' }
   ];
 
   return (
@@ -78,14 +59,13 @@ function Landing() {
           </h1>
           
           <p className="hero-subtitle animate-fade-in-up delay-200">
-            Take control of your mental health journey. Our advanced AI analyzes 
-            multiple factors to provide personalized insights and help you thrive 
-            during your academic journey.
+            Take control of your mental health journey. Our advanced AI analyzes multiple 
+            factors to provide personalized insights and help you thrive as a student.
           </p>
           
           <div className="hero-actions animate-fade-in-up delay-300">
             <Link to="/predict" className="btn btn-primary">
-              <span>Start Free Assessment</span>
+              <span>Start Assessment</span>
               <ArrowRight size={20} />
             </Link>
             <Link to="/about" className="btn btn-secondary">
@@ -93,80 +73,62 @@ function Landing() {
             </Link>
           </div>
 
-          <div className="hero-trust animate-fade-in-up delay-400">
-            <div className="trust-item">
-              <CheckCircle size={18} className="check-icon" />
-              <span>No account required</span>
-            </div>
-            <div className="trust-item">
-              <CheckCircle size={18} className="check-icon" />
-              <span>Results in seconds</span>
-            </div>
-            <div className="trust-item">
-              <CheckCircle size={18} className="check-icon" />
-              <span>100% confidential</span>
-            </div>
+          <div className="hero-stats animate-fade-in-up delay-400">
+            {stats.map((stat, index) => (
+              <div key={index} className="stat-item">
+                <span className="stat-value">{stat.value}</span>
+                <span className="stat-label">{stat.label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="hero-visual animate-scale-in delay-300">
+        <div className="hero-visual animate-fade-in-up delay-300">
           <div className="visual-card">
             <div className="visual-header">
-              <div className="visual-dots">
-                <span></span><span></span><span></span>
-              </div>
-              <span>Mental Health Analysis</span>
+              <Activity size={24} />
+              <span>Mental Health Score</span>
             </div>
-            <div className="visual-content">
-              <div className="analysis-ring">
+            <div className="visual-score">
+              <div className="score-ring">
                 <svg viewBox="0 0 100 100">
                   <circle cx="50" cy="50" r="45" className="ring-bg" />
                   <circle cx="50" cy="50" r="45" className="ring-progress" />
                 </svg>
-                <div className="ring-center">
-                  <Brain size={32} />
-                  <span>Analyzing</span>
-                </div>
+                <span className="score-value">Good</span>
               </div>
-              <div className="analysis-factors">
-                {factors.map((factor, index) => (
-                  <div key={index} className="factor-item" style={{ animationDelay: `${index * 0.1}s` }}>
-                    {factor.icon}
-                    <span>{factor.label}</span>
-                  </div>
-                ))}
+            </div>
+            <div className="visual-metrics">
+              <div className="metric">
+                <span className="metric-label">Stress Level</span>
+                <div className="metric-bar"><div className="metric-fill" style={{width: '30%'}}></div></div>
+              </div>
+              <div className="metric">
+                <span className="metric-label">Sleep Quality</span>
+                <div className="metric-bar"><div className="metric-fill good" style={{width: '75%'}}></div></div>
+              </div>
+              <div className="metric">
+                <span className="metric-label">Activity</span>
+                <div className="metric-bar"><div className="metric-fill" style={{width: '60%'}}></div></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="stats-section">
-        <div className="stats-container">
-          {stats.map((stat, index) => (
-            <div key={index} className="stat-card">
-              <div className="stat-value">{stat.value}</div>
-              <div className="stat-label">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Features Section */}
-      <section className="features-section">
+      <section className="features">
         <div className="section-header">
-          <h2 className="section-title">
-            Why Choose <span className="gradient-text">MindCare</span>?
-          </h2>
+          <h2 className="section-title">Why Choose <span className="gradient-text">MindCheck</span>?</h2>
           <p className="section-subtitle">
-            Built with cutting-edge technology and designed with students in mind
+            Built specifically for students, our platform combines cutting-edge AI with 
+            compassionate mental health support.
           </p>
         </div>
 
         <div className="features-grid">
           {features.map((feature, index) => (
-            <div key={index} className="feature-card">
+            <div key={index} className="feature-card" style={{animationDelay: `${index * 0.1}s`}}>
               <div className="feature-icon">{feature.icon}</div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
@@ -176,50 +138,53 @@ function Landing() {
       </section>
 
       {/* How It Works */}
-      <section className="how-section">
+      <section className="how-it-works">
         <div className="section-header">
-          <h2 className="section-title">
-            How It <span className="gradient-text">Works</span>
-          </h2>
-          <p className="section-subtitle">
-            Get your mental health assessment in three simple steps
-          </p>
+          <h2 className="section-title">How It <span className="gradient-text">Works</span></h2>
+          <p className="section-subtitle">Three simple steps to understand your mental wellness</p>
         </div>
 
-        <div className="steps-container">
-          <div className="step-card">
+        <div className="steps">
+          <div className="step">
             <div className="step-number">1</div>
-            <h3>Enter Your Information</h3>
-            <p>Fill out a quick questionnaire about your lifestyle, sleep, stress levels, and daily habits.</p>
+            <div className="step-content">
+              <h3>Complete Assessment</h3>
+              <p>Answer questions about your lifestyle, mood, sleep patterns, and daily activities.</p>
+            </div>
           </div>
           <div className="step-connector"></div>
-          <div className="step-card">
+          <div className="step">
             <div className="step-number">2</div>
-            <h3>AI Analysis</h3>
-            <p>Our machine learning model processes your data using multiple health indicators.</p>
+            <div className="step-content">
+              <h3>AI Analysis</h3>
+              <p>Our machine learning models analyze your responses using proven psychological metrics.</p>
+            </div>
           </div>
           <div className="step-connector"></div>
-          <div className="step-card">
+          <div className="step">
             <div className="step-number">3</div>
-            <h3>Get Results</h3>
-            <p>Receive instant insights about your mental health status with personalized recommendations.</p>
+            <div className="step-content">
+              <h3>Get Insights</h3>
+              <p>Receive personalized results with actionable recommendations for improvement.</p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
       <section className="cta-section">
-        <div className="cta-content">
-          <div className="cta-bg">
-            <div className="cta-orb"></div>
+        <div className="cta-card">
+          <div className="cta-content">
+            <h2>Ready to Take the First Step?</h2>
+            <p>Your mental health matters. Start your free assessment today and gain valuable insights into your wellbeing.</p>
+            <Link to="/predict" className="btn btn-primary btn-large">
+              <span>Begin Assessment</span>
+              <ArrowRight size={20} />
+            </Link>
           </div>
-          <Users size={48} className="cta-icon" />
-          <h2>Ready to Take the First Step?</h2>
-          <p>Join thousands of students who have gained valuable insights into their mental wellness.</p>
-          <Link to="/predict" className="btn btn-primary btn-large">
-            <span>Start Your Assessment Now</span>
-            <ArrowRight size={24} />
-          </Link>
+          <div className="cta-decoration">
+            <Brain size={120} />
+          </div>
         </div>
       </section>
 
@@ -228,30 +193,26 @@ function Landing() {
         <div className="footer-content">
           <div className="footer-brand">
             <div className="logo">
-              <div className="logo-icon">
-                <Brain size={24} color="white" />
-              </div>
-              <span>MindCare</span>
+              <div className="logo-icon"><Brain size={24} color="white" /></div>
+              <span>MindCheck</span>
             </div>
-            <p>Empowering students with AI-driven mental health insights.</p>
+            <p>Empowering students to understand and improve their mental wellness through AI.</p>
           </div>
           <div className="footer-links">
-            <div className="footer-column">
-              <h4>Quick Links</h4>
-              <Link to="/">Home</Link>
+            <div className="footer-col">
+              <h4>Product</h4>
               <Link to="/predict">Assessment</Link>
               <Link to="/about">About</Link>
             </div>
-            <div className="footer-column">
+            <div className="footer-col">
               <h4>Resources</h4>
               <a href="#">Mental Health Tips</a>
               <a href="#">Student Support</a>
-              <a href="#">FAQ</a>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2026 MindCare. Built with ❤️ for student wellbeing.</p>
+          <p>© 2026 MindCheck. Built with care for student mental health.</p>
         </div>
       </footer>
     </div>
