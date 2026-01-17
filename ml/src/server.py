@@ -8,6 +8,7 @@ from typing import Any
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
 
@@ -113,6 +114,15 @@ def _get_classes(model: Any) -> list[Any] | None:
 
 app = FastAPI(title="Mental Health Prediction API", version="1.0.0")
 
+# Enable CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/")
 def root() -> dict[str, Any]:
@@ -172,14 +182,29 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
     Body can be:
     - a single JSON object with feature keys, OR
     - {"rows": [ {...}, {...} ]}
+    - Optional: {"model_key": "decision_tree"} to specify which model to use
 
     Returned:
     - predictions
-    - probabilities (when supported)
+    - model_used
     """
 
     try:
-        model = load_model()
+        # Extract model_key if provided, otherwise use default
+        model_key = payload.pop("model_key", None) if isinstance(payload, dict) else None
+        
+        if model_key:
+            avail = available_models()
+            if model_key not in avail:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Model '{model_key}' not found. Available: {sorted(avail.keys())}"
+                )
+            model_path = avail[model_key]
+            model = joblib.load(model_path)
+        else:
+            model = load_model()
+            model_path = resolve_model_path()
 
         rows = payload.get("rows") if isinstance(payload, dict) else None
         if rows is None:
@@ -194,19 +219,10 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
         X_in = pd.DataFrame(rows)
 
         preds = model.predict(X_in)
-        result: dict[str, Any] = {"predictions": [int(p) if str(p).isdigit() else p for p in preds]}
-
-        if hasattr(model, "predict_proba"):
-            proba = model.predict_proba(X_in)
-            classes = getattr(model, "classes_", None)
-            if classes is None and hasattr(model, "named_steps") and "model" in model.named_steps:
-                classes = getattr(model.named_steps["model"], "classes_", None)
-
-            if classes is None:
-                result["probabilities"] = proba.tolist()
-            else:
-                result["classes"] = [int(c) if str(c).isdigit() else c for c in list(classes)]
-                result["probabilities"] = proba.tolist()
+        result: dict[str, Any] = {
+            "predictions": [int(p) if str(p).isdigit() else p for p in preds],
+            "model_used": model_key or "default"
+        }
 
         return result
 
