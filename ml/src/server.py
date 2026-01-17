@@ -202,9 +202,12 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
                 )
             model_path = avail[model_key]
             model = joblib.load(model_path)
+            print(f"[DEBUG] Using model: {model_key} from {model_path}")
         else:
             model = load_model()
             model_path = resolve_model_path()
+            model_key = "default"
+            print(f"[DEBUG] Using default model from {model_path}")
 
         rows = payload.get("rows") if isinstance(payload, dict) else None
         if rows is None:
@@ -217,11 +220,14 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
             )
 
         X_in = pd.DataFrame(rows)
+        print(f"[DEBUG] Input features: {list(X_in.columns)}")
 
         preds = model.predict(X_in)
+        print(f"[DEBUG] Prediction result: {preds}")
+        
         result: dict[str, Any] = {
             "predictions": [int(p) if str(p).isdigit() else p for p in preds],
-            "model_used": model_key or "default"
+            "model_used": model_key
         }
 
         return result
@@ -229,6 +235,7 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001
+        print(f"[DEBUG] Error: {str(exc)}")
         raise HTTPException(status_code=500, detail=str(exc))
 
 
