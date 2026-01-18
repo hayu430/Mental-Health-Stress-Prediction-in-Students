@@ -17,7 +17,9 @@ const MODELS = [
   { key: 'random_forest', name: 'Random Forest', desc: 'Ensemble learning' },
   { key: 'extra_trees', name: 'Extra Trees', desc: 'Randomized trees' },
   { key: 'knn', name: 'KNN', desc: 'Instance-based learning' },
-  { key: 'linear_svc', name: 'Linear SVC', desc: 'Support vector classifier' }
+  { key: 'linear_svc', name: 'Linear SVC', desc: 'Support vector classifier' },
+  { key: 'ensemble_hard', name: 'Ensemble (Hard Vote)', desc: 'Majority vote of all models' },
+  { key: 'ensemble_soft', name: 'Ensemble (Soft Vote)', desc: 'Probability-weighted vote' }
 ];
 
 const STATUS_MAP = {

@@ -29,6 +29,8 @@ def available_models() -> dict[str, Path]:
         "extra_trees": md / "mental_health_model_extratrees.pkl",
         "knn": md / "mental_health_model_knn.pkl",
         "linear_svc": md / "mental_health_model_linearsvc.pkl",
+        "ensemble_hard": md / "mental_health_model_ensemble_hard.pkl",
+        "ensemble_soft": md / "mental_health_model_ensemble_soft.pkl",
     }
     return {k: v for k, v in candidates.items() if v.exists()}
 
@@ -78,6 +80,19 @@ def load_model() -> Any:
             f"Model file not found: {path}. Available models: {sorted(avail.keys())}"
         )
     return joblib.load(path)
+
+
+def load_model_by_key(model_key: str) -> Any:
+    """Load a specific model by key without caching."""
+    avail = available_models()
+    if model_key not in avail:
+        raise FileNotFoundError(
+            f"Model '{model_key}' not found. Available: {sorted(avail.keys())}"
+        )
+    model_path = avail[model_key]
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model file not found: {model_path}")
+    return joblib.load(model_path)
 
 
 def _get_feature_names_in(model: Any) -> list[str] | None:
@@ -190,28 +205,27 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
     """
 
     try:
+        # Make a copy to avoid modifying the original
+        payload_copy = payload.copy() if isinstance(payload, dict) else {}
+        
         # Extract model_key if provided, otherwise use default
-        model_key = payload.pop("model_key", None) if isinstance(payload, dict) else None
+        model_key = payload_copy.pop("model_key", None)
         
         if model_key:
-            avail = available_models()
-            if model_key not in avail:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Model '{model_key}' not found. Available: {sorted(avail.keys())}"
-                )
-            model_path = avail[model_key]
-            model = joblib.load(model_path)
-            print(f"[DEBUG] Using model: {model_key} from {model_path}")
+            # Load the specific model requested by user
+            model = load_model_by_key(model_key)
+            print(f"[DEBUG] Using model: {model_key}")
         else:
+            # Use default cached model
             model = load_model()
-            model_path = resolve_model_path()
             model_key = "default"
-            print(f"[DEBUG] Using default model from {model_path}")
+            print(f"[DEBUG] Using default model")
 
-        rows = payload.get("rows") if isinstance(payload, dict) else None
+        # Check if payload has 'rows' key for batch prediction
+        rows = payload_copy.get("rows")
         if rows is None:
-            rows = [payload]
+            # Single prediction - use the payload_copy (with model_key removed)
+            rows = [payload_copy]
 
         if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
             raise HTTPException(
@@ -223,7 +237,7 @@ def predict(payload: dict[str, Any]) -> dict[str, Any]:
         print(f"[DEBUG] Input features: {list(X_in.columns)}")
 
         preds = model.predict(X_in)
-        print(f"[DEBUG] Prediction result: {preds}")
+        print(f"[DEBUG] Prediction result: {preds} using {model_key}")
         
         result: dict[str, Any] = {
             "predictions": [int(p) if str(p).isdigit() else p for p in preds],
