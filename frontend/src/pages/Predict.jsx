@@ -18,7 +18,7 @@ const MODELS = [
   { key: 'extra_trees', name: 'Extra Trees', desc: 'Randomized trees' },
   { key: 'knn', name: 'KNN', desc: 'Instance-based learning' },
   { key: 'linear_svc', name: 'Linear SVC', desc: 'Support vector classifier' },
-  { key: 'ensemble_hard', name: 'Ensemble', desc: 'Combines all 5 models' }
+  { key: 'ensemble_soft', name: 'Ensemble', desc: 'Combines all 5 models (Best!)' }
 ];
 
 const STATUS_MAP = {
